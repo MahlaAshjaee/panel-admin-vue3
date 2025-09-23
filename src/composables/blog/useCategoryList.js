@@ -14,8 +14,6 @@ export function useCategoryList() {
     try {
       const { data } = await api.get("/blog-categories");
 
-      console.log("API Response:", data);
-
       if (data.status && Array.isArray(data.data)) {
         categories.value = data.data;
       } else if (data.status && data.data) {

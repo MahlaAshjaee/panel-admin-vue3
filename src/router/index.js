@@ -55,7 +55,6 @@ const routes = [
         props: true,
       },
 
-      // سرویس‌های وبلاگ
       {
         path: "blog/services",
         name: "BlogServices",
@@ -67,7 +66,6 @@ const routes = [
     ],
   },
 
-  // مسیر پیش‌فرض
   { path: "/", redirect: "/login" },
 ];
 

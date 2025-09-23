@@ -3,7 +3,7 @@ import { useRouter } from "vue-router";
 import { useAuthStore } from "@/stores/auth";
 import { useForm } from "vee-validate";
 import * as yup from "yup";
-import axios from "axios";
+import api from "../plugins/axios";
 
 export function useLoginForm() {
   const router = useRouter();
@@ -35,11 +35,9 @@ export function useLoginForm() {
       formData.append("phone", values.phone);
       formData.append("password", values.password);
 
-      const { data } = await axios.post(
-        "https://test.padhosha.ir/api/login",
-        formData,
-        { headers: { "Content-Type": "multipart/form-data" } }
-      );
+      const { data } = await api.post("/login", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
 
       authStore.setToken(data.token);
       authStore.setUser(data.user);

@@ -1,140 +1,69 @@
-<!-- src/components/common/FileUploader.vue -->
+
 <template>
-  <div>
-    <VueFileAgent
-      v-model="files"
-      accept="image/*"
-      deletable
-      help-text=""
-      placeholder=" "
-      :theme="'list'"
-      class="custom-dropzone"
-      @change="onFilesChanged"
-    >
-      <template #before-outer>
-        <div
-          class="uploader-placeholder text-center py-4 text-gray-500"
-          @click.stop="openFilePicker"
-          style="cursor: pointer"
-        >
-          <slot name="placeholder">
-            {{ placeholder }}
-          </slot>
-        </div>
-      </template>
-    </VueFileAgent>
-
-    <input
-      type="file"
-      ref="manualFileInput"
-      accept="image/*"
-      class="hidden"
-      @change="handleManualSelect"
-    />
-
-    <div v-if="error" class="text-danger text-sm mt-1">
-      {{ error }}
-    </div>
-  </div>
+  <FilePond
+      v-bind="pondOptions"
+    :files="props.modelValue
+      ? (typeof props.modelValue === 'string'
+          ? [{ source: props.modelValue, options: { type: 'remote' } }]
+          : [ { source: props.modelValue } ])
+      : []"
+    @updatefiles="updateFiles"
+  />
 </template>
-
 <script setup>
-import { ref, watch } from "vue";
-import { VueFileAgent } from "@boindil/vue-file-agent-next";
-import "@boindil/vue-file-agent-next/dist/vue-file-agent-next.css";
+import vueFilePond from "vue-filepond"
+import FilePondPluginImagePreview from "filepond-plugin-image-preview"
+import FilePondPluginFileValidateType from "filepond-plugin-file-validate-type"
+
+import "filepond/dist/filepond.min.css"
+import "filepond-plugin-image-preview/dist/filepond-plugin-image-preview.css"
 
 const props = defineProps({
-  modelValue: {
-    type: [File, String, null],
-    default: null,
-  },
-  error: String,
-  placeholder: {
-    type: String,
-    default: "یک فایل انتخاب کنید یا در اینجا بکشید",
-  },
-});
-
-const emit = defineEmits(["update:modelValue"]);
-const files = ref([]);
-const manualFileInput = ref(null);
-
-watch(
-  () => props.modelValue,
-  (val) => {
-    if (!val) {
-      files.value = [];
-    } else if (val instanceof File) {
-      files.value = [val];
-    } else if (typeof val === "string") {
-      files.value = [
-        {
-          name: val.split("/").pop(),
-          url: val,
-          size: 0,
-          type: "image/*",
-          upload: { progress: 100 },
-        },
-      ];
-    }
-  },
-  { immediate: true }
-);
-
-function onFilesChanged(newFiles) {
-  if (newFiles && newFiles.length > 0) {
-    const rawFile = newFiles[0]?.file || newFiles[0];
-    emit("update:modelValue", rawFile instanceof File ? rawFile : null);
-  } else {
-    emit("update:modelValue", null);
+  modelValue:  {
+    type: [File, String],
+    default: null
   }
+})
+
+const emit = defineEmits(["update:modelValue"])
+
+const FilePond = vueFilePond(
+  FilePondPluginImagePreview,
+  FilePondPluginFileValidateType
+)
+
+const updateFiles = (fileItems) => {
+  const files = fileItems.map(fileItem => fileItem.file)
+  emit("update:modelValue", files.length > 0 ? files[0] : null)
 }
 
-function openFilePicker() {
-  manualFileInput.value?.click();
-}
-
-function handleManualSelect(e) {
-  const file = e.target.files[0];
-  if (file) {
-    files.value = [file];
-    emit("update:modelValue", file);
-  }
-  e.target.value = "";
+const pondOptions = {
+  acceptedFileTypes: ["image/*"],
+  allowMultiple: false,
+  labelIdle: `
+    <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">
+      <div style="font-family:YekanBakh,sans-serif;font-size:16px;color:#666;">تصویر خود را بارگذاری کنید</div>
+      <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" fill="none" viewBox="0 0 24 24" stroke="#888" stroke-width="1.8">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 01.88-7.903A5 5 0 1115.9 6h.1a5 5 0 01.19 9.996H5a4 4 0 01-2-7.5z" />
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V8m0 0l-3 3m3-3l3 3" />
+      </svg>
+    </div>
+  `
 }
 </script>
 
-<style>
-.custom-dropzone {
+
+
+<style scoped>
+:deep(.filepond--drop-label) {
+  min-height: 170px;
   border: 2px dashed #ccc;
-  border-radius: 8px;
-  padding: 10px;
-  transition: border-color 0.3s;
-  height: 200px !important;
+  border-radius: 10px;
+  background: #fff;
+  transition: all 0.2s ease-in-out;
 }
-.custom-dropzone:hover {
+:deep(.filepond--drop-label:hover) {
   border-color: #999;
-}
-.custom-dropzone .vfa-list,
-.custom-dropzone .vfa-item,
-.custom-dropzone .vfa-item-inner {
-  height: 100%;
-}
-.custom-dropzone .vfa-file-preview {
-  height: 100% !important;
-  position: relative;
-}
-.custom-dropzone .vfa-file-preview > [class^="file-preview-wrapper-"] {
-  position: absolute !important;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-}
-.custom-dropzone .vfa-file-preview img {
-  object-fit: cover;
-  width: 100% !important;
-  height: 100% !important;
+  background: #fafafa;
 }
 </style>
-

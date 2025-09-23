@@ -89,14 +89,15 @@
 import { useLoginForm } from "@/composables/useLoginForm";
 
 const {
-  phone, phoneAttrs,
-  password, passwordAttrs,
-  errors, loginError,
-  showPassword, onSubmit
+  phone,
+  phoneAttrs,
+  password,
+  passwordAttrs,
+  errors,
+  loginError,
+  showPassword,
+  onSubmit,
 } = useLoginForm();
 </script>
 
-<style>
-@import url("https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn/Vazirmatn.css");
-* { font-family: "Vazirmatn", sans-serif; }
-</style>
+<style></style>

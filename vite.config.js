@@ -15,9 +15,9 @@ export default defineConfig({
         target: "https://test.padhosha.ir",
         changeOrigin: true,
         secure: false,
-        configure: (proxy, options) => {
+        configure: (proxy) => {
           proxy.on("proxyReq", (proxyReq) => {
-            console.log("🔄 [Vite Proxy] Forwarding request:", proxyReq.path);
+            console.log("🔄 [Vite Proxy] Forwarding:", proxyReq.path);
           });
         },
       },
